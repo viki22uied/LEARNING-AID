@@ -52,6 +52,7 @@ def test_rebuild_restores_a_lost_index(client, admin):
     from app.services.ml.vector_store import vector_store
 
     client.portal.call(vector_store.clear)
+    client.post("/api/v1/admin/cache/clear", headers=admin)
     assert titles(client.post(SEARCH, json={"query": "photosynthesis"})) == []
     rebuilt = client.post("/api/v1/admin/index/rebuild", headers=admin)
     assert rebuilt.json()["vectors_indexed"] == 3
