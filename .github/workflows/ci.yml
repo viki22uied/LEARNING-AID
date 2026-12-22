@@ -19,7 +19,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm audit --audit-level high
+      # New advisories appear without a code change, so they warn and do not block.
+      - run: pnpm audit --audit-level high || echo "::warning::A website package has a known vulnerability"
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

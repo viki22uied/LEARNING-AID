@@ -1,3 +1,5 @@
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/psf/black-pre-commit-mirror
     rev: 26.12.0
@@ -17,3 +19,19 @@ repos:
       - id: flake8
         files: ^open-edu-backend/
         args: [--config=open-edu-backend/.flake8]
+  - repo: local
+    hooks:
+      - id: backend-tests
+        name: backend tests
+        stages: [pre-push]
+        language: system
+        entry: bash -c 'cd open-edu-backend; for p in venv/Scripts/python.exe venv/bin/python; do if [ -x $p ]; then exec $p -m pytest -q tests; fi; done; exec python -m pytest -q tests'
+        files: ^open-edu-backend/
+        pass_filenames: false
+      - id: website-checks
+        name: website checks
+        stages: [pre-push]
+        language: system
+        entry: bash -c 'pnpm lint && pnpm typecheck && pnpm test && pnpm build'
+        files: ^(app|components|lib|__tests__)/|^[^/]+\.(json|mjs|mts|yaml)$
+        pass_filenames: false

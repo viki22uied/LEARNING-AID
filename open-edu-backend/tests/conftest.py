@@ -1,14 +1,27 @@
 import os
 import tempfile
+import threading
 from pathlib import Path
+
+from fakeredis import TcpFakeServer
 
 ADMIN_KEY = "test-only-admin-key-0123456789"
 _tmp = tempfile.mkdtemp(prefix="learning-aid-test-")
+
+
+def _local_redis() -> str:
+    """A stand-in for Redis, so that local tests use the cache in the same way as CI."""
+    server = TcpFakeServer(("127.0.0.1", 0), server_type="redis")
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"redis://127.0.0.1:{server.server_address[1]}/0"
+
+
 os.environ.update(
     ENVIRONMENT="test",
     # CI sets the TEST_ variables to run the same tests on the production services.
     DATABASE_URL=os.environ.get("TEST_DATABASE_URL", f"sqlite:///{Path(_tmp).as_posix()}/test.db"),
-    REDIS_URL=os.environ.get("TEST_REDIS_URL", ""),
+    REDIS_URL=os.environ.get("TEST_REDIS_URL") or _local_redis(),
     VECTOR_DB_TYPE=os.environ.get("TEST_VECTOR_DB_TYPE", "faiss"),
     ADMIN_API_KEY=ADMIN_KEY,
     CORS_ORIGINS='["http://localhost:3000"]',
