@@ -1,0 +1,1 @@
+speech.flac and speech.txt: utterance 7850-281318-0008 from Mini LibriSpeech (https://www.openslr.org/31/), CC BY 4.0.
