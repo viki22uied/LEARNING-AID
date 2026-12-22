@@ -1,51 +1,27 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Work_Sans, Open_Sans, JetBrains_Mono } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Literata, Schibsted_Grotesk } from "next/font/google"
 import "./globals.css"
 
-const workSans = Work_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-work-sans",
-})
-
-const openSans = Open_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-open-sans",
-})
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-mono",
-})
+const reading = Literata({ subsets: ["latin"], variable: "--font-reading" })
+const interfaceFont = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-interface" })
 
 export const metadata: Metadata = {
-  title: "AI Learning Aid - Transform Voice Notes into Smart Study Guides",
+  title: "Learning Aid",
   description:
-    "Upload voice notes, get AI-powered transcriptions, extract key concepts, and discover personalized learning resources.",
-  generator: "v0.app",
+    "Record or upload what you're studying and get a transcript, its key concepts and openly licensed sources.",
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
-  return (
-    <html lang="en">
-      <head>
-        <style>{`
-html {
-  font-family: ${openSans.style.fontFamily};
-  --font-sans: ${openSans.variable};
-  --font-mono: ${jetbrainsMono.variable};
-  --font-heading: ${workSans.variable};
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3f5f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#10172a" },
+  ],
 }
-        `}</style>
-      </head>
-      <body className={`${workSans.variable} ${openSans.variable} ${jetbrainsMono.variable}`}>{children}</body>
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${reading.variable} ${interfaceFont.variable}`}>
+      <body>{children}</body>
     </html>
   )
 }

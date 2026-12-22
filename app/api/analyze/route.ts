@@ -1,34 +1,18 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextResponse, type NextRequest } from "next/server"
+import { forward } from "@/lib/backend"
 
-const BACKEND_BASE_URL = process.env.BACKEND_BASE_URL || "http://127.0.0.1:8000"
+const MAX_BYTES = 51 * 1024 * 1024 // 50 MB of audio plus the form around it
 
-export async function POST(req: NextRequest) {
-	try {
-		const formData = await req.formData()
-		const audio = formData.get("audio") as File | null
-
-		if (!audio) {
-			return NextResponse.json({ error: "Missing audio file" }, { status: 400 })
-		}
-
-		// Forward to backend
-		const forwardForm = new FormData()
-		forwardForm.append("audio", audio)
-
-		const res = await fetch(`${BACKEND_BASE_URL}/api/v1/analyze`, {
-			method: "POST",
-			body: forwardForm,
-			// Do not set content-type manually; let fetch compute multipart boundary
-		})
-
-		if (!res.ok) {
-			const text = await res.text()
-			return NextResponse.json({ error: "Backend error", details: text }, { status: 502 })
-		}
-
-		const data = await res.json()
-		return NextResponse.json(data)
-	} catch (err: any) {
-		return NextResponse.json({ error: "Analyze failed", details: String(err) }, { status: 500 })
-	}
+export async function POST(request: NextRequest) {
+  const length = Number(request.headers.get("content-length"))
+  const type = request.headers.get("content-type") ?? ""
+  if (!type.startsWith("multipart/form-data"))
+    return NextResponse.json({ detail: "Send the audio as a form upload" }, { status: 415 })
+  if (!length) return NextResponse.json({ detail: "Content-Length is required" }, { status: 411 })
+  if (length > MAX_BYTES)
+    return NextResponse.json({ detail: "The file is larger than 50 MB" }, { status: 413 })
+  // Streamed straight through, so large files are not held in this server's memory.
+  const headers = { "Content-Type": type, "Content-Length": String(length) }
+  const init = { method: "POST", body: request.body, headers, duplex: "half" as const }
+  return forward(request, "/api/v1/analyze", init, 15 * 60_000)
 }
