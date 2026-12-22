@@ -1,60 +1,40 @@
-# Core Framework
-fastapi==0.104.1
-uvicorn[standard]==0.24.0
-gunicorn==21.2.0
+# API
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
+pydantic-settings==2.16.4
+httpx==0.29.0
 
 # Database
-sqlalchemy==2.0.23
-alembic==1.12.1
-psycopg2-binary==2.9.9
-asyncpg==0.29.0
+sqlalchemy[asyncio]==2.1.10
+alembic==1.20.1
+asyncpg==0.32.0
+aiosqlite==0.22.1
+redis==8.2.1
 
-# ML/AI Stack
-sentence-transformers==2.2.2
-transformers==4.35.2
-torch==2.1.1
-openai-whisper==20231117
-faster-whisper==0.9.0
-spacy==3.7.2
-keybert==0.7.0
+# Speech, concepts and search
+faster-whisper==1.2.1
+av==16.1.0  # faster-whisper 1.2.1 uses an option that newer releases removed
+sentence-transformers==6.3.0
+spacy==3.8.21
+keybert==0.9.0
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+qdrant-client==1.21.0
+faiss-cpu==1.16.1
 
-# Vector Database
-qdrant-client==1.7.0
-faiss-cpu==1.7.4
+# Observability
+structlog==26.1.0
+prometheus-client==0.27.0
 
-# Content Processing
-PyMuPDF==1.23.8
-pdfminer.six==20221105
-beautifulsoup4==4.12.2
+# Harvesting and content extraction
+aiohttp==3.14.5
+beautifulsoup4==4.15.0
+lxml[html_clean]==6.2.1
 newspaper3k==0.2.8
-readability-lxml==0.8.1
-youtube-transcript-api==0.6.1
+readability-lxml==0.9
+PyMuPDF==2.3
+pdfminer.six==20260107
 
-# HTTP Client
-aiohttp==3.9.1
-requests==2.31.0
-httpx==0.25.2
-
-# Data Processing
-pandas==2.1.3
-numpy==1.25.2
-pydantic==2.5.0
-pydantic-settings==2.1.0
-
-# Utilities
-python-multipart==0.0.6
-python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
-python-dotenv==1.0.0
-structlog==23.2.0
-loguru==0.7.2
-
-# Monitoring
-prometheus-client==0.19.0
-
-# Development
-pytest==7.4.3
-pytest-asyncio==0.21.1
-black==23.11.0
-isort==5.12.0
-flake8==6.1.0
+# Production server
+gunicorn==27.0.1
+uvicorn-worker==0.4.0

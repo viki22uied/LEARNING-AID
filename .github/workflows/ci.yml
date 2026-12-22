@@ -4,32 +4,79 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  frontend:
+  website:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level high
+      - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
 
   backend:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: open-edu-backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+      qdrant:
+        image: qdrant/qdrant:v1.21.0
+        ports: ["6333:6333"]
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:ci@localhost:5432/postgres
+      TEST_REDIS_URL: redis://localhost:6379/0
+      TEST_VECTOR_DB_TYPE: qdrant
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - run: pip install --upgrade pip setuptools wheel
-      - run: pip install pytest
-      - run: pytest open-edu-backend/tests/ -v
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: open-edu-backend/requirements/*.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: models-minilm-whisper-base
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/dev.txt
+      - run: black --check app/ tests/
+      - run: isort --check app/ tests/
+      - run: flake8 app/ tests/
+      - run: pytest --cov=app tests/
+
+  docker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: open-edu-backend
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f docker/docker-compose.yml up --build --detach
+      - name: Wait until every service is connected
+        run: |
+          for i in $(seq 60); do
+            curl -fsS http://localhost:8000/api/v1/status && exit 0
+            sleep 5
+          done
+          docker compose -f docker/docker-compose.yml logs
+          exit 1

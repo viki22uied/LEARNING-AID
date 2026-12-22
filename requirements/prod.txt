@@ -1,5 +1,0 @@
--r base.txt
-
-# Production Optimizations
-gunicorn[gevent]==21.2.0
-redis==5.0.1
