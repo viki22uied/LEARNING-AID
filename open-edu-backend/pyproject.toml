@@ -6,6 +6,8 @@ profile = "black"
 line_length = 100
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
+python_files = "test_*.py"
 asyncio_mode = "auto"
 testpaths = ["tests"]
 filterwarnings = ["ignore::DeprecationWarning", "ignore::SyntaxWarning"]
